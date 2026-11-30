@@ -51,6 +51,181 @@ Java event-handling methods are used to process user inputs and perform contact 
 9.	Repeat the process to add additional contacts.
 10.	Stop
 
+# xml program
+<?xml version="1.0" encoding="utf-8"?>
+
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:orientation="vertical"
+        android:gravity="center"
+        android:padding="20dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <TextView
+            android:text="ADDRESS BOOK"
+            android:textSize="26sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"/>
+
+        <EditText
+            android:id="@+id/name"
+            android:hint="Enter Name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"/>
+
+        <EditText
+            android:id="@+id/phone"
+            android:hint="Enter Phone Number"
+            android:inputType="phone"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"/>
+
+        <EditText
+            android:id="@+id/email"
+            android:hint="Enter Email"
+            android:inputType="textEmailAddress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"/>
+
+        <Button
+            android:id="@+id/add"
+            android:text="Add Contact"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"/>
+
+        <Button
+            android:id="@+id/view"
+            android:text="View Contacts"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"/>
+
+        <Button
+            android:id="@+id/delete"
+            android:text="Delete Contact"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"/>
+
+        <TextView
+            android:id="@+id/result"
+            android:textSize="18sp"
+            android:padding="15dp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"/>
+
+    </LinearLayout>
+
+</ScrollView>
+
+# main activity java 
+package com.example.addressbook;
+
+import android.app.Activity;
+import android.os.Bundle;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import android.widget.*;
+
+public class MainActivity extends Activity {
+
+    EditText name, phone, email;
+    Button add, view, delete;
+    TextView result;
+
+    SQLiteDatabase db;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        name = findViewById(R.id.name);
+        phone = findViewById(R.id.phone);
+        email = findViewById(R.id.email);
+
+        add = findViewById(R.id.add);
+        view = findViewById(R.id.view);
+        delete = findViewById(R.id.delete);
+        result = findViewById(R.id.result);
+
+        db = openOrCreateDatabase(
+                "AddressBook", MODE_PRIVATE, null);
+
+        db.execSQL("CREATE TABLE IF NOT EXISTS contacts(" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT," +
+                "name TEXT, phone TEXT, email TEXT)");
+
+        add.setOnClickListener(v -> {
+
+            String n = name.getText().toString().trim();
+            String p = phone.getText().toString().trim();
+            String e = email.getText().toString().trim();
+
+            if (n.isEmpty() || p.isEmpty() || e.isEmpty()) {
+                Toast.makeText(this, "Enter all details",
+                        Toast.LENGTH_SHORT).show();
+            } else {
+                db.execSQL(
+                        "INSERT INTO contacts(name,phone,email) VALUES(?,?,?)",
+                        new Object[]{n, p, e});
+
+                Toast.makeText(this, "Contact Added",
+                        Toast.LENGTH_SHORT).show();
+
+                name.setText("");
+                phone.setText("");
+                email.setText("");
+            }
+        });
+
+        view.setOnClickListener(v -> {
+
+            Cursor c = db.rawQuery(
+                    "SELECT * FROM contacts", null);
+
+            StringBuilder data = new StringBuilder();
+
+            while (c.moveToNext()) {
+                data.append("ID: ").append(c.getInt(0))
+                    .append("\nName: ").append(c.getString(1))
+                    .append("\nPhone: ").append(c.getString(2))
+                    .append("\nEmail: ").append(c.getString(3))
+                    .append("\n\n");
+            }
+
+            c.close();
+
+            result.setText(data.length() == 0 ?
+                    "No contacts found" : data.toString());
+        });
+
+        delete.setOnClickListener(v -> {
+
+            String p = phone.getText().toString().trim();
+
+            if (p.isEmpty()) {
+                Toast.makeText(this, "Enter phone number",
+                        Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            db.execSQL(
+                    "DELETE FROM contacts WHERE phone=?",
+                    new Object[]{p});
+
+            Toast.makeText(this, "Delete operation completed",
+                    Toast.LENGTH_SHORT).show();
+
+            phone.setText("");
+        });
+    }
+}
 # EXPECTED OUTPUT
 ADDRESS BOOK APPLICATION
 Input Details:
@@ -67,6 +242,7 @@ Contact 2:
 •	Name: Priya
 •	Phone: 9876501234
 •	Email: priya@gmail.com
+<img width="1725" height="912" alt="image" src="https://github.com/user-attachments/assets/74dcd640-dd1a-42bb-b3cb-b3b48fe897e7" />
 
 # APPLICATION FEATURES
 •	User-friendly graphical interface.
